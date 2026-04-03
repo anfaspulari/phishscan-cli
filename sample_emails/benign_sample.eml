@@ -1,0 +1,26 @@
+From: notifications@github.com
+Reply-To: notifications@github.com
+To: anfaspulari@gmail.com
+Subject: [anfaspulari/phishscan-cli] Pull request merged
+Date: Mon, 14 Jan 2024 14:30:00 +0000
+Message-ID: <20240114143000.github.pr5@github.com>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Authentication-Results: mx.company.com;
+    spf=pass smtp.mailfrom=github.com;
+    dkim=pass header.d=github.com header.s=pf2023 header.b=abc123
+Received: from smtp.github.com (smtp.github.com [192.30.252.200])
+    by mx.company.com with ESMTPS id abc123;
+    Mon, 14 Jan 2024 14:30:00 +0000
+
+Hi anfaspulari,
+
+Your pull request has been successfully merged into main.
+
+  Repository: anfaspulari/phishscan-cli
+  Merged by:  anfaspulari
+
+View at: https://github.com/anfaspulari/phishscan-cli/pull/3
+
+---
+You are receiving this because you authored the thread.
