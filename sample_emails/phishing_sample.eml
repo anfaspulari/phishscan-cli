@@ -1,0 +1,25 @@
+From: support@secure-update-portal.com
+Reply-To: attacker@fake-domain.ru
+To: victim@company.com
+Subject: Urgent: Action Required - Verify Your Account Immediately
+Date: Mon, 14 Jan 2024 09:23:11 +0000
+Message-ID: <20240114092311.abc4f3@secure-update-portal.com>
+MIME-Version: 1.0
+Content-Type: text/html; charset="utf-8"
+Received: from mail.secure-update-portal.com (185.220.101.47)
+    by mx.company.com with ESMTP id xyZ9a1b2c3;
+    Mon, 14 Jan 2024 09:23:10 +0000
+Received-SPF: fail (mx.company.com: domain of support@secure-update-portal.com
+    does not designate 185.220.101.47 as permitted sender)
+    receiver=mx.company.com; client-ip=185.220.101.47;
+
+<!DOCTYPE html>
+<html><body>
+<p>Dear Valued Customer,</p>
+<p>We have detected <strong>unusual login activity</strong> on your account. Your account has been temporarily suspended.</p>
+<p>To restore access, verify your credentials within <strong>24 hours</strong>.</p>
+<p><a href="https://secure-login-update.com/verify?token=AbC123XyZ9f2">Verify My Account Now</a></p>
+<p>https://secure-login-update.com/verify?token=AbC123XyZ9f2</p>
+<p>Need help? <a href="https://bit.ly/3xHelpDesk">https://bit.ly/3xHelpDesk</a></p>
+<p>Regards,<br>Account Security Team</p>
+</body></html>
