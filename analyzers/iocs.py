@@ -1,3 +1,7 @@
+"""
+IOC extraction — domains, IP addresses, and file hashes from email content.
+"""
+
 import re
 from utils.helpers import extract_domain
 
@@ -5,9 +9,11 @@ _IP_RE = re.compile(
     r'\b(?:(?:25[0-5]|2[0-4]\d|[01]?\d\d?)\.){3}'
     r'(?:25[0-5]|2[0-4]\d|[01]?\d\d?)\b'
 )
+
 _SHA256_RE = re.compile(r'\b[0-9a-fA-F]{64}\b')
 _SHA1_RE   = re.compile(r'\b[0-9a-fA-F]{40}\b')
 _MD5_RE    = re.compile(r'\b[0-9a-fA-F]{32}\b')
+
 _PRIVATE_IP_RE = re.compile(
     r'^(?:10\.|172\.(?:1[6-9]|2\d|3[01])\.|192\.168\.|127\.|0\.0\.0\.0)'
 )
@@ -55,7 +61,7 @@ def _extract_domains(urls, headers):
 
 def _extract_ips(body, headers):
     seen = set()
-    ips = []
+    ips  = []
 
     def add(ip):
         if ip not in seen and not _PRIVATE_IP_RE.match(ip):
@@ -71,9 +77,13 @@ def _extract_ips(body, headers):
 
 
 def _extract_hashes(body):
-    seen = set()
+    seen   = set()
     hashes = []
-    for pattern, hash_type in ((_SHA256_RE, 'sha256'), (_SHA1_RE, 'sha1'), (_MD5_RE, 'md5')):
+    for pattern, hash_type in (
+        (_SHA256_RE, 'sha256'),
+        (_SHA1_RE,   'sha1'),
+        (_MD5_RE,    'md5'),
+    ):
         for match in pattern.findall(body):
             val = match.lower()
             if val not in seen:
