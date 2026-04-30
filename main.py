@@ -33,6 +33,7 @@ from analyzer.threat_intel           import (query_all as ti_query_all, empty_re
                                               query_virustotal_domain, query_ismalicious,
                                               query_abuseipdb)
 from analyzer.scoring_engine         import run_rules, calculate_score
+from analyzer.ai_summary             import generate_summary
 from analyzers.iocs                  import extract_iocs   # existing IOC module
 from utils.helpers import defang
 
@@ -58,7 +59,7 @@ def _c(code, text):
 
 # ── Pipeline ──────────────────────────────────────────────────────────────────
 
-def run_analysis(eml_path, verbose=False, quiet=False, no_api=False):
+def run_analysis(eml_path, verbose=False, quiet=False, no_api=False, no_ai=False):
     """
     Execute the full four-layer analysis pipeline.
     Returns a result dict consumed by the report renderer or JSON exporter.
@@ -102,7 +103,7 @@ def run_analysis(eml_path, verbose=False, quiet=False, no_api=False):
     step('Calculating weighted risk score…')
     score, verdict = calculate_score(hits)
 
-    return {
+    result = {
         'file':         str(eml_path),
         'headers':      headers,
         'url_analysis': url_analysis,
@@ -116,7 +117,14 @@ def run_analysis(eml_path, verbose=False, quiet=False, no_api=False):
         'verdict':      verdict,
         'verbose':      verbose,
         'no_api_flag':  no_api,
+        'ai_summary':   '',
     }
+
+    if not no_ai:
+        step('Generating AI analyst narrative…')
+        result['ai_summary'] = generate_summary(result)
+
+    return result
 
 
 # ── Report renderer ───────────────────────────────────────────────────────────
@@ -317,6 +325,17 @@ def print_report(r):
     print('  Verdict : ' + _c(vc, verdict))
     bar('─')
 
+    # ── AI analyst narrative ──────────────────────────────────────────────────
+    ai_text = r.get('ai_summary', '')
+    if ai_text:
+        section('AI ANALYST NARRATIVE')
+        for sentence in ai_text.replace('\n', ' ').split('. '):
+            sentence = sentence.strip()
+            if sentence:
+                if not sentence.endswith('.'):
+                    sentence += '.'
+                print('    ' + sentence)
+
     # ── Detection reasons ─────────────────────────────────────────────────────
     if r['hits']:
         section('DETECTION REASONS')
@@ -379,9 +398,10 @@ def to_json(r):
             'ismal_flagged':    ti.get('ismal_flagged', False),
             'abipdb_high':      ti.get('abipdb_high', False),
         },
-        'score':   r['score'],
-        'verdict': r['verdict'],
-        'reasons': [hit['reason'] for hit in r['hits']],
+        'score':      r['score'],
+        'verdict':    r['verdict'],
+        'reasons':    [hit['reason'] for hit in r['hits']],
+        'ai_summary': r.get('ai_summary', ''),
     }
 
 
@@ -465,6 +485,8 @@ def build_parser():
     p.add_argument('--no-color',  action='store_true', help='Disable ANSI colour output')
     p.add_argument('--no-api',    action='store_true',
                    help='Skip external threat-intelligence API lookups')
+    p.add_argument('--no-ai',     action='store_true',
+                   help='Skip Claude AI narrative summary generation')
     p.add_argument('--test-apis', action='store_true',
                    help='Test connectivity for all configured threat-intel API keys and exit')
     return p
@@ -492,7 +514,8 @@ def main():
         sys.exit(1)
 
     result = run_analysis(eml_path, verbose=args.verbose,
-                          quiet=args.json, no_api=args.no_api)
+                          quiet=args.json, no_api=args.no_api,
+                          no_ai=args.no_ai)
 
     if args.json:
         print(json.dumps(to_json(result), indent=2))
